@@ -1,0 +1,63 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ayo Lestarikan Budaya Banua – Kelas V</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#2b1650;color:#fff7dc;font-family:'Baloo 2',system-ui,sans-serif}
+#app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;background:#2b1650}
+#app.penuh{position:fixed;inset:0;z-index:9}
+h1{font-size:clamp(18px,3.5vw,32px);color:#ffd447;text-align:center;line-height:1.1}
+h1 small{display:block;font-size:.55em;color:#fff7dc}
+#buku{position:relative;width:min(100%,1280px,calc((100vh - 190px)*16/9));min-width:min(100%,320px);aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:4px solid #ffd447;background:#000;touch-action:pan-y}
+#buku img,#buku video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#gbr{transition:opacity .25s}
+video{opacity:0;pointer-events:none}video.aktif{opacity:1}
+button{font:inherit;font-weight:800;cursor:pointer;border:0;background:#ffd447;color:#2b1650;border-radius:99px}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.nav{position:absolute;top:50%;translate:0 -50%;width:clamp(40px,7vw,64px);aspect-ratio:1;font-size:clamp(16px,2.6vw,26px);box-shadow:0 3px 8px #0008}
+#mundur{left:8px}#maju{right:8px}
+.nav:disabled{visibility:hidden}
+#ketuk{position:absolute;inset:0;background:none;border-radius:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4%}
+#ketuk span{background:#ffd447;padding:6px 18px;border-radius:99px;font-size:clamp(13px,2.5vw,22px)}
+[hidden]{display:none!important}
+#nama{font-weight:800;font-size:18px;text-align:center}
+#titik{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#titik i{width:9px;height:9px;border-radius:9px;background:#ffffff55}
+#titik i.on{background:#ffd447;width:22px}
+.alat{display:flex;gap:10px}.alat button{padding:6px 16px}
+</style></head><body><main id="app">
+<h1>Ayo Lestarikan Budaya Banua<small>Kelas V</small></h1>
+<div id="buku"><img id="gbr" alt="">
+<button id="ketuk"><span>Ketuk untuk membuka buku</span></button>
+<button class="nav" id="mundur" aria-label="Halaman sebelumnya">◀</button>
+<button class="nav" id="maju" aria-label="Halaman berikutnya">▶</button></div>
+<div id="nama" aria-live="polite"></div><div id="titik" aria-hidden="true"></div>
+<div class="alat"><button id="suara">🔊 Suara</button><button id="layar">⛶ Layar penuh</button></div>
+</main><script>
+// [nama halaman, gambar, nomor video menuju halaman berikutnya (0 = memudar)]
+const H=[["Sampul","awal1",1],["Indonesia Kaya Budaya","akhir1",0],["Tari dan Musik Banua","awal2",2],["Rumah dan Kain Banjar","akhir2",0],["Lagu dan Kehidupan di Banua","awal3",3],["Tebak Budaya Banua","akhir3",0],["Kotak Harta Karun Budaya","awal4",4],["Ayo Lestarikan!","akhir4",0],["Satu Budaya, Satu Aksi: Pilih Aksimu","awal5",5],["Satu Budaya, Satu Aksi: Giliranmu","akhir5",0],["Satu Budaya, Satu Aksi: Tulis Aksimu","awal6",6],["Refleksi Pembelajaran","akhir6",7],["Ikrar Cinta Budaya","akhir7",0]];
+const $=id=>document.getElementById(id),buku=$('buku'),gbr=$('gbr');
+let i=0,sibuk=false,bisu=false;
+const src=n=>`img/${H[n][1]}.jpg`;
+H.forEach((h,n)=>{new Image().src=src(n);$('titik').append(document.createElement('i'))});
+const V=[1,2,3,4,5,6,7].map(n=>{const v=document.createElement('video');v.src=`video/v${n}.mp4`;v.preload='auto';v.playsInline=true;buku.insertBefore(v,$('ketuk'));return v});
+function info(){$('nama').textContent=H[i][0];[...$('titik').children].forEach((t,n)=>t.className=n==i?'on':'');
+$('ketuk').hidden=i>0;$('maju').hidden=false;$('mundur').disabled=i==0;
+$('maju').setAttribute('aria-label',i==H.length-1?'Ulangi dari sampul':'Halaman berikutnya')}
+function pudar(n){sibuk=true;gbr.style.opacity=0;setTimeout(()=>{i=n;gbr.src=src(i);info();gbr.decode().catch(()=>{}).then(()=>{gbr.style.opacity=1;sibuk=false})},250)}
+function maju(){if(sibuk)return;if(i==H.length-1)return pudar(0);const k=H[i][2];if(!k)return pudar(i+1);
+const v=V[k-1],n=i+1;sibuk=true;$('ketuk').hidden=true;$('mundur').disabled=true;v.muted=bisu;v.currentTime=0;
+let usai=false;const selesai=()=>{if(usai)return;usai=true;i=n;gbr.src=src(i);info();gbr.decode().catch(()=>{}).then(()=>{v.classList.remove('aktif');sibuk=false})};
+v.onended=v.onerror=selesai;v.onplaying=()=>v.classList.add('aktif');
+v.play().catch(()=>{v.muted=true;v.play().catch(selesai)})}
+function mundur(){if(!sibuk&&i>0)pudar(i-1)}
+$('maju').onclick=$('ketuk').onclick=maju;$('mundur').onclick=mundur;
+$('suara').onclick=e=>{bisu=!bisu;V.forEach(v=>v.muted=bisu);e.target.textContent=bisu?'🔇 Senyap':'🔊 Suara'};
+$('layar').onclick=()=>{const a=$('app');if(document.fullscreenElement)document.exitFullscreen();else if(a.requestFullscreen)a.requestFullscreen();else a.classList.toggle('penuh')};
+addEventListener('keydown',e=>{if(e.key=='ArrowRight')maju();if(e.key=='ArrowLeft')mundur()});
+let x=null;buku.addEventListener('touchstart',e=>x=e.touches[0].clientX,{passive:true});
+buku.addEventListener('touchend',e=>{if(x===null)return;const d=e.changedTouches[0].clientX-x;x=null;if(Math.abs(d)>50){e.preventDefault();d<0?maju():mundur()}});
+gbr.src=src(0);info();
+</script></body></html>
