@@ -54,10 +54,23 @@ v.onended=v.onerror=selesai;v.onplaying=()=>v.classList.add('aktif');
 v.play().catch(()=>{v.muted=true;v.play().catch(selesai)})}
 function mundur(){if(!sibuk&&i>0)pudar(i-1)}
 $('maju').onclick=$('ketuk').onclick=maju;$('mundur').onclick=mundur;
-$('suara').onclick=e=>{bisu=!bisu;V.forEach(v=>v.muted=bisu);e.target.textContent=bisu?'🔇 Senyap':'🔊 Suara'};
+$('suara').onclick=e=>{bisu=!bisu;V.forEach(v=>v.muted=bisu);if(vol)vol.gain.value=bisu?0:1;e.target.textContent=bisu?'🔇 Senyap':'🔊 Suara'};
 $('layar').onclick=()=>{const a=$('app');if(document.fullscreenElement)document.exitFullscreen();else if(a.requestFullscreen)a.requestFullscreen();else a.classList.toggle('penuh')};
 addEventListener('keydown',e=>{if(e.key=='ArrowRight')maju();if(e.key=='ArrowLeft')mundur()});
 let x=null;buku.addEventListener('touchstart',e=>x=e.touches[0].clientX,{passive:true});
 buku.addEventListener('touchend',e=>{if(x===null)return;const d=e.changedTouches[0].clientX-x;x=null;if(Math.abs(d)>50){e.preventDefault();d<0?maju():mundur()}});
+// Musik latar asli bergaya Japin Banjar (tiruan digital panting, babun, gong)
+let ac,vol,ketukan=0,berikut=0;
+const NADA=[440,0,523,587,659,659,587,523,587,659,523,494,440,0,330,0,440,494,523,523,587,523,494,440,494,523,494,415,440,440,440,0];
+function bunyi(f,t,k,lama,jenis,akhir){const o=ac.createOscillator(),g=ac.createGain();o.type=jenis;o.frequency.setValueAtTime(f,t);if(akhir)o.frequency.exponentialRampToValueAtTime(akhir,t+lama);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(k,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+lama);o.connect(g).connect(vol);o.start(t);o.stop(t+lama+.05)}
+function musik(){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(ac){ac.resume();return}
+ac=new A();vol=ac.createGain();vol.gain.value=bisu?0:1;vol.connect(ac.destination);berikut=ac.currentTime+.1;
+setInterval(()=>{if(berikut<ac.currentTime)berikut=ac.currentTime;while(berikut<ac.currentTime+1.5){const t=berikut,n=ketukan%NADA.length,p=n%8,f=NADA[n];
+if(f){bunyi(f,t,.045,.45,'sawtooth');bunyi(f*1.006,t,.05,.6,'triangle');bunyi(f,t+.13,.025,.3,'triangle')}
+if(p==0||p==3||p==4)bunyi(150,t,.16,.22,'sine',60);
+if(p==2||p==6||p==7)bunyi(330,t,.06,.09,'sine',220);
+if(n%16==0)bunyi(98,t,.12,2.2,'sine');
+ketukan++;berikut+=.27}},250)}
+addEventListener('click',musik);addEventListener('keydown',musik);addEventListener('touchend',musik);
 gbr.src=src(0);info();
 </script></body></html>
